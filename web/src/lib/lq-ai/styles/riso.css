@@ -1,0 +1,347 @@
+/*
+ * Riso — an experimental, opt-in skin for the LQ.AI shell.
+ *
+ * A design exploration in the look of a three-ink risograph print: cobalt
+ * blue, vermilion and black on uncoated paper, with grain. It is NOT one of the
+ * shipped themes (ADR 0045 defines Light, Dark and Match system). It is layered
+ * on the theme and only applies while <html> carries data-lq-skin="riso"
+ * (see src/lib/lq-ai/skin.ts: `?skin=riso` turns it on, `?skin=off` off).
+ *
+ * Light theme + riso prints on paper; dark theme + riso prints on blue
+ * ("blueprint"). Mostly it restates the --lq-* tokens, as practice.css invites;
+ * the rules below the tokens give the shell its hard edges and offset shadows.
+ * Not covered by the accessibility gate: contrast here is unaudited.
+ */
+
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  src: url('/lq-ai-riso/bricolage-grotesque.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/lq-ai-riso/space-mono-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Mono';
+  font-weight: 700;
+  font-display: swap;
+  src: url('/lq-ai-riso/space-mono-700.woff2') format('woff2');
+}
+
+:root[data-lq-skin='riso'] {
+  /* The inks. */
+  --riso-paper: #ece9e1;
+  --riso-blue: #3f61db;
+  --riso-red: #ee4631;
+  --riso-black: #1b1b1f;
+  --riso-yellow: #ece06c;
+  --riso-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 15 0 0 0 -11'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* The colour of the specks the grain knocks out of every ink. */
+  --riso-speck: var(--riso-paper);
+  /* Hard offset shadow under raised things. */
+  --riso-drop: var(--riso-black);
+
+  --lq-canvas: var(--riso-paper);
+  --lq-inset: #e2ded4;
+  --lq-surface-muted: #dcd9d0;
+  --lq-raised: #f2efe8;
+  --lq-selected: #d2cec3;
+  --lq-border: var(--riso-blue);
+  --lq-border-strong: var(--riso-black);
+
+  --lq-text: var(--riso-black);
+  --lq-text-secondary: #34343b;
+  --lq-text-tertiary: #55555e;
+
+  --lq-accent: var(--riso-blue);
+  --lq-on-accent: var(--riso-paper);
+  --lq-accent-rgb: 63, 97, 219;
+
+  --lq-governance: #cf3722;
+  --lq-danger: #c22d1b;
+
+  --lq-shadow-ink: var(--riso-black);
+  --lq-raised-edge: var(--riso-black);
+  --lq-surface-hover: rgba(63, 97, 219, 0.14);
+
+  --lq-radius-tile: 2px;
+  --lq-radius-input: 2px;
+  --lq-radius-card: 3px;
+  --lq-radius-list: 3px;
+  --lq-radius-composer: 3px;
+
+  --lq-font-sans: 'Bricolage Grotesque', -apple-system, 'Segoe UI', sans-serif;
+  --lq-font-mono: 'Space Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* Blueprint: the same print on blue stock. */
+:root[data-lq-skin='riso'][data-lq-theme='dark'] {
+  --riso-speck: #3553c6;
+  --riso-drop: #22337f;
+
+  --lq-canvas: var(--riso-blue);
+  --lq-inset: #3553c6;
+  --lq-surface-muted: #3553c6;
+  --lq-raised: #4568e0;
+  --lq-selected: #2c46ad;
+  --lq-border: var(--riso-paper);
+  --lq-border-strong: var(--riso-paper);
+
+  --lq-text: #f3f0e8;
+  --lq-text-secondary: #e0e0ee;
+  --lq-text-tertiary: #cdd2f0;
+
+  --lq-accent: var(--riso-paper);
+  --lq-on-accent: var(--riso-blue);
+  --lq-accent-rgb: 236, 233, 225;
+
+  --lq-governance: var(--riso-yellow);
+  --lq-danger: #ffd0c8;
+
+  --lq-shadow-ink: #22337f;
+  --lq-surface-hover: rgba(236, 233, 225, 0.16);
+}
+
+/* ---- Grain: specks knocked out of the inks, over the whole sheet. ---- */
+:root[data-lq-skin='riso'] .lq-shell::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background: var(--riso-speck);
+  -webkit-mask-image: var(--riso-grain);
+  mask-image: var(--riso-grain);
+  mask-size: 420px 420px;
+  opacity: 0.85;
+}
+
+:root[data-lq-skin='riso'] .lq-shell {
+  font-family: var(--lq-font-sans);
+}
+:root[data-lq-skin='riso'] .lq-shell h1,
+:root[data-lq-skin='riso'] .lq-shell h2,
+:root[data-lq-skin='riso'] .lq-shell h3,
+:root[data-lq-skin='riso'] .lq-shell .lq-title,
+:root[data-lq-skin='riso'] .lq-shell .lq-heading {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Left sidebar: the print's margin. ---- */
+:root[data-lq-skin='riso'] .lq-sidebar-panel {
+  border-right: 2.5px solid var(--lq-border);
+}
+:root[data-lq-skin='riso'] .lq-sidebar-brand {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+:root[data-lq-skin='riso'] .lq-sidebar-brand-lq {
+  color: var(--lq-accent);
+}
+:root[data-lq-skin='riso'] .lq-sidebar-row {
+  font-family: var(--lq-font-mono);
+  font-size: 12.5px;
+  border-radius: 0;
+}
+:root[data-lq-skin='riso'] .lq-sidebar-row-current,
+:root[data-lq-skin='riso'] .lq-chat-row--active,
+:root[data-lq-skin='riso'] .lq-project-row--active {
+  background: var(--lq-text);
+  color: var(--lq-canvas);
+  border-radius: 0;
+}
+:root[data-lq-skin='riso'] .lq-sidebar-row-current .lq-sidebar-row-label {
+  color: var(--lq-canvas);
+}
+:root[data-lq-skin='riso'] .lq-sidebar-new,
+:root[data-lq-skin='riso'] .lq-shell .lq-btn-primary,
+:root[data-lq-skin='riso'] .lq-shell .lq-btn-filled {
+  background: var(--lq-accent);
+  color: var(--lq-on-accent);
+  border-radius: 0;
+  font-family: var(--lq-font-mono);
+  font-weight: 700;
+  box-shadow: 4px 4px 0 var(--riso-drop);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+:root[data-lq-skin='riso'] .lq-sidebar-new:active,
+:root[data-lq-skin='riso'] .lq-shell .lq-btn-primary:active,
+:root[data-lq-skin='riso'] .lq-shell .lq-btn-filled:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--riso-drop);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-btn-filled:disabled {
+  box-shadow: none;
+  opacity: 0.45;
+}
+:root[data-lq-skin='riso'] .lq-sidebar-new .lq-sidebar-row-label {
+  color: inherit;
+}
+:root[data-lq-skin='riso'] .lq-sidebar-section-label,
+:root[data-lq-skin='riso'] .lq-shell .lq-label {
+  font-family: var(--lq-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 10.5px;
+}
+:root[data-lq-skin='riso'] .lq-sidebar-attribution,
+:root[data-lq-skin='riso'] .lq-branding-footer {
+  font-family: var(--lq-font-mono);
+  font-size: 10px;
+}
+
+/* ---- Page header: a window title bar. ---- */
+:root[data-lq-skin='riso'] .lq-page-header {
+  background: var(--lq-accent);
+  color: var(--lq-on-accent);
+  border-bottom: 0;
+}
+:root[data-lq-skin='riso'] .lq-page-header-title {
+  color: var(--lq-on-accent);
+  font-family: var(--lq-font-mono);
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.02em;
+}
+:root[data-lq-skin='riso'] .lq-page-header-title::before {
+  content: '';
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 50px;
+  border-radius: 50%;
+  background: var(--riso-red);
+  box-shadow:
+    18px 0 0 var(--riso-red),
+    36px 0 0 var(--riso-red);
+}
+:root[data-lq-skin='riso'] .lq-page-header-toggle {
+  color: var(--lq-on-accent);
+}
+:root[data-lq-skin='riso'] .lq-right-sidebar {
+  border-left: 2.5px solid var(--lq-border);
+}
+
+/* ---- Buttons, pills, chips. ---- */
+:root[data-lq-skin='riso'] .lq-shell .lq-btn {
+  border-radius: 0;
+  font-family: var(--lq-font-mono);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-btn-outline,
+:root[data-lq-skin='riso'] .lq-shell .lq-btn-secondary {
+  border: 2px solid var(--lq-text);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-pill,
+:root[data-lq-skin='riso'] .lq-shell .lq-model-pill,
+:root[data-lq-skin='riso'] .lq-shell .lq-m2-cite-chip {
+  font-family: var(--lq-font-mono);
+  font-weight: 700;
+  border-width: 2px;
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-pill-tone-red {
+  background: var(--riso-red);
+  border-color: var(--riso-red);
+  color: var(--riso-paper);
+  border-radius: 0;
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-pill-tone-sage {
+  background: var(--lq-text);
+  border-color: var(--lq-text);
+  color: var(--lq-canvas);
+  border-radius: 0;
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-pill-tone-red .lq-pill-mark,
+:root[data-lq-skin='riso'] .lq-shell .lq-pill-tone-sage .lq-pill-mark {
+  background: currentColor;
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-tier-chip {
+  background: var(--lq-text);
+  color: var(--lq-canvas);
+  border-radius: 0;
+  border: 0;
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-m2-cite-chip {
+  border-style: solid;
+  border-color: var(--lq-accent);
+  background: var(--lq-canvas);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-m2-cite-chip:hover:not(:disabled) {
+  background: var(--lq-accent);
+  color: var(--lq-on-accent);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-m2-cite-chip[data-state='verified-paraphrase'] {
+  border-style: dashed;
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-m2-cite-chip[data-state='unverified'] {
+  border-style: dotted;
+  border-color: var(--riso-red);
+}
+
+/* ---- Conversation. ---- */
+:root[data-lq-skin='riso'] .lq-shell .lq-t-user-bubble {
+  background: var(--lq-accent);
+  color: var(--lq-on-accent);
+  border-radius: 16px 16px 3px 16px;
+  font-weight: 600;
+  padding: 10px 14px;
+}
+:root[data-lq-skin='riso'] .lq-shell [data-testid^='lq-ai-message-'] .rounded-lg:not(.lq-t-user-bubble) {
+  border: 2.5px solid var(--lq-border);
+  border-radius: 3px 16px 16px 16px;
+  background: var(--lq-raised);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-cite-inline {
+  text-decoration-color: var(--lq-accent);
+  text-decoration-thickness: 2.5px;
+  border-bottom-color: var(--lq-accent);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-cite-inline-unverified {
+  text-decoration-color: var(--riso-red);
+  border-bottom-color: var(--riso-red);
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-composer {
+  border: 2.5px solid var(--lq-text);
+  border-radius: 0;
+  background: var(--lq-raised);
+  font-weight: 600;
+}
+:root[data-lq-skin='riso'] .lq-shell .lq-composer:focus {
+  border-color: var(--lq-accent);
+  box-shadow: 5px 5px 0 var(--lq-accent);
+  outline: none;
+}
+:root[data-lq-skin='riso'] .lq-shell [data-testid='lq-ai-abort-btn'] {
+  background: var(--riso-red);
+  color: var(--riso-paper);
+  border-color: var(--riso-red);
+  box-shadow: 4px 4px 0 var(--riso-drop);
+}
+
+/* ---- Cards: paper windows that lift on hover. ---- */
+:root[data-lq-skin='riso'] .lq-shell .lq-panel,
+:root[data-lq-skin='riso'] .lq-shell [data-testid='lq-ai-builtin-table-skill'] {
+  border: 2.5px solid var(--lq-border);
+  border-radius: 0;
+  background: var(--lq-raised);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+:root[data-lq-skin='riso'] .lq-shell [data-testid='lq-ai-builtin-table-skill']:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0 var(--riso-drop);
+}
+:root[data-lq-skin='riso'] .lq-shell code,
+:root[data-lq-skin='riso'] .lq-shell pre {
+  font-family: var(--lq-font-mono);
+}

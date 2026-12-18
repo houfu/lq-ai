@@ -77,7 +77,10 @@ const scannedExtensions = new Set(['.svelte', '.css', '.ts', '.js']);
 /** Where hex belongs: the token definitions. Not scanned by rule 1. */
 const TOKEN_FILES = new Set([
 	'src/lib/lq-ai/styles/practice.css',
-	'src/lib/lq-ai/styles/typography.css'
+	'src/lib/lq-ai/styles/typography.css',
+	// The experimental opt-in riso skin restates the tokens (see skin.ts); its
+	// literals are token values, and its rules below them use var() only.
+	'src/lib/lq-ai/styles/riso.css'
 ]);
 /** ADR 0043 primitives may carry fallbacks. Not scanned by rule 2. */
 const FALLBACK_DIRECTORY = 'src/lib/lq-ai/components/shared/';

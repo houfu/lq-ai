@@ -30,6 +30,8 @@
 	import '$lib/lq-ai/styles/practice.css';
 	import '$lib/lq-ai/styles/typography.css';
 	import '$lib/lq-ai/styles/prose.css';
+	import '$lib/lq-ai/styles/riso.css';
+	import { applyLQAISkin, resolveLQAISkin } from '$lib/lq-ai/skin';
 
 	let booted = false;
 	let mounted = false;
@@ -102,6 +104,11 @@
 			preferenceUserId = userId;
 			if (userId) void initPreferences();
 		});
+		// Experimental, opt-in riso skin (see $lib/lq-ai/skin.ts).
+		applyLQAISkin(
+			resolveLQAISkin(window.location.search, window.localStorage),
+			document.documentElement
+		);
 		mounted = true;
 		if (!isAuthExempt($page.url.pathname)) {
 			startTracker(() => goto('/lq-ai/login?reason=idle-timeout'));
