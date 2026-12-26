@@ -35,31 +35,22 @@ mechanism for the object-store swap specifically, not a general worker-migration
 
 ## Check the provider settings
 
-A provider entry needs `type`, `base_url`, and `tier` — none has a default
-(`gateway/app/config.py`). `deploy/helm/lq-ai/values-example.yaml`'s own sample uses `adapter:`
-instead of `type:` and omits `base_url` and `tier` entirely, so copying it as written fails config
-validation and the gateway container never comes up; the Pod's own logs are where that surfaces,
-not `helm install`'s output. `gateway.config` becomes the whole `gateway.yaml` the gateway loads,
-validated against that same file at startup. Every alias the backend asks for must also map to a
-configured provider — `smart` is the chat default (`api/app/api/chats.py`) — so start from a copy
-of [`gateway.yaml.example`](../../gateway.yaml.example) rather than a fragment like the one below:
+`gateway.config` in your values file becomes the whole `gateway.yaml` that the gateway loads. The
+sample in [`values-example.yaml`](../../deploy/helm/lq-ai/values-example.yaml) is complete for one
+provider, Anthropic. Check three things in it:
 
-```yaml
-gateway:
-  config: |
-    providers:
-      - name: anthropic-prod
-        type: anthropic
-        base_url: https://api.anthropic.com
-        api_key_env: ANTHROPIC_API_KEY
-        tier: 4       # standard commercial account; 3 under a zero-data-retention agreement
-        models: [claude-opus-4-7, claude-sonnet-4-6, claude-haiku-4-5]
-    model_aliases:
-      smart:
-        primary: { provider: anthropic-prod, model: claude-sonnet-4-6 }
-  providerKeys:
-    ANTHROPIC_API_KEY: { secretName: lq-ai-provider-keys, key: anthropic }
-```
+- **Tier.** The sample says `tier: 4`, which is a standard commercial account. Set it to match your
+  agreement with the provider. For example, use `3` if you have a zero-data-retention agreement.
+- **Model names.** LQ.AI asks for models by name: `smart` for chat, and `fast` for shorter jobs such
+  as checking citations. Keep both names if you change provider.
+- **Document search.** Searching documents by meaning needs a third name, `embedding`, from a
+  provider that offers it. Anthropic doesn't, so with this sample chat finds documents by keyword
+  only.
+
+[`gateway.yaml.example`](../../gateway.yaml.example) shows the other providers and settings. Every
+provider needs `type`, `base_url` and `tier`, and none of them has a default
+(`gateway/app/config.py`). A mistake in these settings stops the gateway from starting.
+`helm install` doesn't report that, so look in the gateway Pod's logs.
 
 ## Allow for your workload
 
@@ -186,9 +177,9 @@ Installing the chart as-is is not a complete substitute for the tested Docker Co
 
 ## Inspect the chart before installing
 
-Edit `my-values.yaml` first: choose a real image tag, supply the correct provider schema, set the
-secret references, and resolve the missing-worker and API-routing gaps above as far as you plan
-to. Then check that the rendered YAML is at least well-formed:
+Copy `values-example.yaml` to `my-values.yaml` and edit it first: choose a real image tag, check the
+provider settings, set the secret references, and resolve the missing-worker and API-routing gaps
+above as far as you plan to. Then check that the rendered YAML is at least well-formed:
 
 ```bash
 helm lint ./deploy/helm/lq-ai -f my-values.yaml
@@ -201,8 +192,7 @@ rendered YAML is well-formed, not that these contracts hold.
 
 ## Install with reviewed values
 
-With the secrets created and `my-values.yaml` pointing at a real image tag and a corrected
-provider schema:
+With the secrets created, and a real image tag and your provider settings in `my-values.yaml`:
 
 ```bash
 helm install lq-ai ./deploy/helm/lq-ai -f my-values.yaml
